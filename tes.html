@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Archive System</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 2rem auto;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 2.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      color: #1a202c;
+      margin: 0 0 0.5rem 0;
+      font-weight: 700;
+    }
+
+    .header p {
+      color: #718096;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #2d3748;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.875rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #2d3748;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e0;
+    }
+
+    .btn-danger {
+      background: #f56565;
+      color: #ffffff;
+      width: auto;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover {
+      background: #e53e3e;
+    }
+
+    .btn-success {
+      background: #48bb78;
+      color: #ffffff;
+      width: auto;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      margin-right: 0.5rem;
+    }
+
+    .btn-success:hover {
+      background: #38a169;
+    }
+
+    .btn-info {
+      background: #4299e1;
+      color: #ffffff;
+      width: auto;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .btn-info:hover {
+      background: #3182ce;
+    }
+
+    .toggle-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #718096;
+      font-size: 0.9rem;
+    }
+
+    .toggle-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-link a:hover {
+      text-decoration: underline;
+    }
+
+    .user-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background: #f7fafc;
+      border-radius: 8px;
+    }
+
+    .user-info-text {
+      color: #2d3748;
+      font-weight: 600;
+    }
+
+    .user-info-role {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      background: #667eea;
+      color: #ffffff;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-left: 0.5rem;
+    }
+
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .file-table th,
+    .file-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .file-table th {
+      background: #f7fafc;
+      color: #2d3748;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .file-table td {
+      color: #4a5568;
+      font-size: 0.9rem;
+    }
+
+    .file-table tr:hover {
+      background: #f7fafc;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #718096;
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .alert-success {
+      background: #c6f6d5;
+      color: #22543d;
+      border: 1px solid #9ae6b4;
+    }
+
+    .alert-error {
+      background: #fed7d7;
+      color: #742a2a;
+      border: 1px solid #fc8181;
+    }
+
+    .footer {
+      text-align: center;
+      color: #ffffff;
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .file-input-label {
+      display: block;
+      padding: 0.75rem 1rem;
+      background: #f7fafc;
+      border: 2px dashed #cbd5e0;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #4a5568;
+    }
+
+    .file-input-label:hover {
+      border-color: #667eea;
+      background: #edf2f7;
+    }
+
+    .file-name {
+      margin-top: 0.5rem;
+      color: #667eea;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .backup-section {
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: #f7fafc;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .backup-section h3 {
+      margin: 0 0 1rem 0;
+      color: #2d3748;
+      font-size: 1.2rem;
+    }
+
+    .backup-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        width: 95%;
+        margin: 1rem auto;
+      }
+
+      .card {
+        padding: 1.5rem;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .file-table {
+        font-size: 0.8rem;
+      }
+
+      .file-table th,
+      .file-table td {
+        padding: 0.75rem 0.5rem;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .btn-success,
+      .btn-danger {
+        width: 100%;
+        margin: 0.25rem 0;
+      }
+
+      .backup-buttons {
+        flex-direction: column;
+      }
+
+      .backup-buttons .btn {
+        width: 100%;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div id="login-page" class="card">
+    <div class="header">
+     <h1 id="app-title">File Archive System</h1>
+     <p id="login-subtitle">Sign In</p>
+    </div>
+    <div id="alert-container"></div>
+    <form id="login-form">
+     <div class="form-group"><label for="login-username">Username</label> <input type="text" id="login-username" required>
+     </div>
+     <div class="form-group"><label for="login-password">Password</label> <input type="password" id="login-password" required>
+     </div><button type="submit" class="btn btn-primary">Sign In</button>
+    </form>
+    <div class="toggle-link">
+     Don't have an account? <a id="show-register">Register here</a>
+    </div>
+   </div>
+   <div id="register-page" class="card hidden">
+    <div class="header">
+     <h1 id="register-title">Create Account</h1>
+     <p>Register as a new user</p>
+    </div>
+    <div id="register-alert-container"></div>
+    <form id="register-form">
+     <div class="form-group"><label for="register-username">Username</label> <input type="text" id="register-username" required>
+     </div>
+     <div class="form-group"><label for="register-password">Password</label> <input type="password" id="register-password" required>
+     </div>
+     <div class="form-group hidden" id="role-group"><label for="register-role">Role</label> <select id="register-role"> <option value="user">User</option> <option value="admin">Admin</option> </select>
+     </div>
+     <div class="form-group"><label for="admin-code">Admin Code (Optional - Leave blank for User account)</label> <input type="password" id="admin-code" placeholder="Enter admin code to register as admin">
+     </div><button type="submit" class="btn btn-primary">Register</button> <button type="button" class="btn btn-secondary" id="back-to-login">Back to Login</button>
+    </form>
+   </div>
+   <div id="user-page" class="card hidden">
+    <div class="user-info">
+     <div><span class="user-info-text">Welcome, <span id="user-name"></span></span> <span class="user-info-role" id="user-role-badge"></span>
+     </div><button class="btn btn-danger" id="logout-btn">Logout</button>
+    </div>
+    <div class="header">
+     <h1>Upload File</h1>
+     <p>Upload and manage your files</p>
+    </div>
+    <div id="user-alert-container"></div>
+    <form id="upload-form">
+     <div class="form-group"><label for="file-title">File Title</label> <input type="text" id="file-title" required>
+     </div>
+     <div class="form-group"><label>Select File</label>
+      <div class="file-input-wrapper"><input type="file" id="file-input" required> <label for="file-input" class="file-input-label"> 📁 Click to select file </label>
+       <div class="file-name" id="selected-file-name"></div>
+      </div>
+     </div><button type="submit" class="btn btn-primary" id="upload-btn-text">Upload File</button>
+    </form>
+    <div class="header" style="margin-top: 2rem;">
+     <h2 style="font-size: 1.5rem;">My Files</h2>
+    </div>
+    <div id="user-files-container"></div>
+   </div>
+   <div id="admin-page" class="card hidden">
+    <div class="user-info">
+     <div><span class="user-info-text">Admin Panel - <span id="admin-name"></span></span> <span class="user-info-role">ADMIN</span>
+     </div><button class="btn btn-danger" id="admin-logout-btn">Logout</button>
+    </div>
+    <div class="header">
+     <h1>All Files</h1>
+     <p>Manage all uploaded files</p>
+    </div>
+    <div id="admin-alert-container"></div>
+    <div class="backup-section">
+     <h3>💾 System Backup</h3>
+     <p style="color: #718096; margin-bottom: 1rem; font-size: 0.9rem;">Export data untuk backup atau import data dari file backup</p>
+     <div class="backup-buttons"><button class="btn btn-success" id="export-btn">📥 Export Data (Backup)</button> <button class="btn btn-info" id="import-btn">📤 Import Data (Restore)</button> <input type="file" id="import-file" accept=".json" style="display: none;">
+     </div>
+    </div>
+    <div id="admin-files-container"></div>
+   </div>
+   <div class="footer">
+    <p id="footer-text">© 2024 File Archive System</p>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: "File Archive System",
+      login_title: "Sign In",
+      upload_button_text: "Upload File",
+      footer_text: "© 2024 File Archive System",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#1a202c",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#e2e8f0",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    let currentUser = null;
+    let allUsers = [];
+    let allFiles = [];
+    const ADMIN_SECRET_CODE = "ADMIN2024";
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allUsers = data;
+      }
+    };
+
+    async function initializeApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        showAlert('login', 'Failed to initialize system', 'error');
+        return;
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+            document.getElementById('register-title').textContent = config.app_title || defaultConfig.app_title;
+            document.getElementById('login-subtitle').textContent = config.login_title || defaultConfig.login_title;
+            document.getElementById('upload-btn-text').textContent = config.upload_button_text || defaultConfig.upload_button_text;
+            document.getElementById('footer-text').textContent = config.footer_text || defaultConfig.footer_text;
+
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+            const baseSize = config.font_size || defaultConfig.font_size;
+            document.body.style.fontSize = `${baseSize}px`;
+            document.querySelectorAll('.header h1').forEach(el => el.style.fontSize = `${baseSize * 2}px`);
+            document.querySelectorAll('.header h2').forEach(el => el.style.fontSize = `${baseSize * 1.5}px`);
+            document.querySelectorAll('.header p').forEach(el => el.style.fontSize = `${baseSize * 0.95}px`);
+
+            const bgColor = config.background_color || defaultConfig.background_color;
+            document.body.style.background = `linear-gradient(135deg, ${bgColor} 0%, #764ba2 100%)`;
+
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            document.querySelectorAll('.card').forEach(el => el.style.background = surfaceColor);
+
+            const textColor = config.text_color || defaultConfig.text_color;
+            document.querySelectorAll('.header h1, .header h2').forEach(el => el.style.color = textColor);
+
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            document.querySelectorAll('.btn-primary').forEach(el => {
+              el.style.background = `linear-gradient(135deg, ${primaryColor} 0%, #764ba2 100%)`;
+            });
+
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            document.querySelectorAll('.btn-secondary').forEach(el => {
+              el.style.background = secondaryColor;
+            });
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ background_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ surface_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ text_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ primary_action_color: value });
+                  }
+                }
+              },
+              {
+                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ secondary_action_color: value });
+                  }
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                if (window.elementSdk) {
+                  window.elementSdk.setConfig({ font_family: value });
+                }
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                if (window.elementSdk) {
+                  window.elementSdk.setConfig({ font_size: value });
+                }
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["app_title", config.app_title || defaultConfig.app_title],
+            ["login_title", config.login_title || defaultConfig.login_title],
+            ["upload_button_text", config.upload_button_text || defaultConfig.upload_button_text],
+            ["footer_text", config.footer_text || defaultConfig.footer_text]
+          ])
+        });
+      }
+    }
+
+    function showAlert(page, message, type) {
+      const containerId = page === 'login' ? 'alert-container' : 
+                         page === 'register' ? 'register-alert-container' :
+                         page === 'user' ? 'user-alert-container' : 'admin-alert-container';
+      const container = document.getElementById(containerId);
+      container.innerHTML = `<div class="alert alert-${type === 'error' ? 'error' : 'success'}">${message}</div>`;
+      setTimeout(() => container.innerHTML = '', 3000);
+    }
+
+    function showPage(pageName) {
+      document.getElementById('login-page').classList.add('hidden');
+      document.getElementById('register-page').classList.add('hidden');
+      document.getElementById('user-page').classList.add('hidden');
+      document.getElementById('admin-page').classList.add('hidden');
+      document.getElementById(`${pageName}-page`).classList.remove('hidden');
+    }
+
+    document.getElementById('show-register').addEventListener('click', () => {
+      showPage('register');
+    });
+
+    document.getElementById('back-to-login').addEventListener('click', () => {
+      showPage('login');
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('register-username').value.trim();
+      const password = document.getElementById('register-password').value;
+      const adminCode = document.getElementById('admin-code').value;
+      
+      let role = 'user';
+      
+      if (adminCode) {
+        if (adminCode === ADMIN_SECRET_CODE) {
+          role = 'admin';
+        } else {
+          showAlert('register', 'Invalid admin code. Registering as User instead.', 'error');
+          return;
+        }
+      }
+
+      if (allUsers.length >= 999) {
+        showAlert('register', 'Maximum user limit reached. Please contact administrator.', 'error');
+        return;
+      }
+
+      const existingUser = allUsers.find(u => u.username === username);
+      if (existingUser) {
+        showAlert('register', 'Username already exists', 'error');
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.classList.add('loading');
+      submitBtn.textContent = 'Creating account...';
+
+      const result = await window.dataSdk.create({
+        id: Date.now().toString(),
+        username: username,
+        password: password,
+        role: role,
+        created_at: new Date().toISOString()
+      });
+
+      submitBtn.classList.remove('loading');
+      submitBtn.textContent = 'Register';
+
+      if (result.isOk) {
+        const roleText = role === 'admin' ? 'Admin' : 'User';
+        showAlert('register', `${roleText} account created successfully! Please login.`, 'success');
+        setTimeout(() => {
+          document.getElementById('register-form').reset();
+          showPage('login');
+        }, 1500);
+      } else {
+        showAlert('register', 'Failed to create account. Please try again.', 'error');
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      const user = allUsers.find(u => u.username === username && u.password === password);
+      
+      if (user) {
+        currentUser = user;
+        document.getElementById('login-form').reset();
+        
+        if (user.role === 'admin') {
+          document.getElementById('admin-name').textContent = user.username;
+          showPage('admin');
+          renderAdminFiles();
+        } else {
+          document.getElementById('user-name').textContent = user.username;
+          document.getElementById('user-role-badge').textContent = user.role.toUpperCase();
+          showPage('user');
+          renderUserFiles();
+        }
+      } else {
+        showAlert('login', 'Invalid username or password', 'error');
+      }
+    });
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const fileName = e.target.files[0]?.name || '';
+      document.getElementById('selected-file-name').textContent = fileName ? `Selected: ${fileName}` : '';
+    });
+
+    document.getElementById('upload-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const title = document.getElementById('file-title').value.trim();
+      const fileInput = document.getElementById('file-input');
+      const file = fileInput.files[0];
+
+      if (!file) {
+        showAlert('user', 'Please select a file', 'error');
+        return;
+      }
+
+      if (allFiles.length >= 999) {
+        showAlert('user', 'Maximum file limit reached (999 files). Please delete some files first.', 'error');
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.classList.add('loading');
+      submitBtn.textContent = 'Uploading...';
+
+      const uniqueCode = 'FILE-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+      
+      const fileData = {
+        id: Date.now().toString(),
+        unique_code: uniqueCode,
+        title: title,
+        filename: file.name,
+        filesize: file.size,
+        filetype: file.type,
+        uploaded_by: currentUser.username,
+        upload_date: new Date().toISOString()
+      };
+
+      allFiles.push(fileData);
+
+      submitBtn.classList.remove('loading');
+      submitBtn.textContent = window.elementSdk?.config?.upload_button_text || defaultConfig.upload_button_text;
+
+      showAlert('user', 'File uploaded successfully!', 'success');
+      document.getElementById('upload-form').reset();
+      document.getElementById('selected-file-name').textContent = '';
+      renderUserFiles();
+    });
+
+    function renderUserFiles() {
+      const container = document.getElementById('user-files-container');
+      const userFiles = allFiles.filter(f => f.uploaded_by === currentUser.username);
+
+      if (userFiles.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📂</div>
+            <p>No files uploaded yet</p>
+          </div>
+        `;
+        return;
+      }
+
+      const tableHTML = `
+        <table class="file-table">
+          <thead>
+            <tr>
+              <th>Unique Code</th>
+              <th>Title</th>
+              <th>Filename</th>
+              <th>Size</th>
+              <th>Upload Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${userFiles.map(file => `
+              <tr>
+                <td><strong>${file.unique_code}</strong></td>
+                <td>${file.title}</td>
+                <td>${file.filename}</td>
+                <td>${formatFileSize(file.filesize)}</td>
+                <td>${formatDate(file.upload_date)}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn btn-success" onclick="downloadFile('${file.id}')">Download</button>
+                    <button class="btn btn-danger" onclick="deleteFile('${file.id}', 'user')">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      container.innerHTML = tableHTML;
+    }
+
+    function renderAdminFiles() {
+      const container = document.getElementById('admin-files-container');
+
+      if (allFiles.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📂</div>
+            <p>No files in the system</p>
+          </div>
+        `;
+        return;
+      }
+
+      const tableHTML = `
+        <table class="file-table">
+          <thead>
+            <tr>
+              <th>Unique Code</th>
+              <th>Title</th>
+              <th>Filename</th>
+              <th>Size</th>
+              <th>Uploaded By</th>
+              <th>Upload Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allFiles.map(file => `
+              <tr>
+                <td><strong>${file.unique_code}</strong></td>
+                <td>${file.title}</td>
+                <td>${file.filename}</td>
+                <td>${formatFileSize(file.filesize)}</td>
+                <td>${file.uploaded_by}</td>
+                <td>${formatDate(file.upload_date)}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn btn-success" onclick="downloadFile('${file.id}')">Download</button>
+                    <button class="btn btn-danger" onclick="deleteFile('${file.id}', 'admin')">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      container.innerHTML = tableHTML;
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+    }
+
+    window.downloadFile = function(fileId) {
+      const file = allFiles.find(f => f.id === fileId);
+      if (file) {
+        showAlert(currentUser.role === 'admin' ? 'admin' : 'user', `Downloading ${file.filename}...`, 'success');
+      }
+    };
+
+    window.deleteFile = function(fileId, page) {
+      const fileIndex = allFiles.findIndex(f => f.id === fileId);
+      if (fileIndex !== -1) {
+        const file = allFiles[fileIndex];
+        allFiles.splice(fileIndex, 1);
+        showAlert(page, `File "${file.title}" deleted successfully`, 'success');
+        
+        if (page === 'admin') {
+          renderAdminFiles();
+        } else {
+          renderUserFiles();
+        }
+      }
+    };
+
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const backupData = {
+        users: allUsers,
+        files: allFiles,
+        exportDate: new Date().toISOString(),
+        version: '1.0',
+        totalUsers: allUsers.length,
+        totalFiles: allFiles.length
+      };
+
+      const dataStr = JSON.stringify(backupData, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      const dateStr = new Date().toISOString().split('T')[0];
+      link.download = `file-archive-backup-${dateStr}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showAlert('admin', `✅ Data exported! ${allUsers.length} users & ${allFiles.length} files backed up.`, 'success');
+    });
+
+    document.getElementById('import-btn').addEventListener('click', () => {
+      document.getElementById('import-file').click();
+    });
+
+    document.getElementById('import-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        try {
+          const backupData = JSON.parse(event.target.result);
+
+          if (!backupData.users || !backupData.files) {
+            showAlert('admin', '❌ Invalid backup file format', 'error');
+            return;
+          }
+
+          const importConfirmDiv = document.createElement('div');
+          importConfirmDiv.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;';
+          importConfirmDiv.innerHTML = `
+            <div style="background: white; padding: 2rem; border-radius: 12px; max-width: 500px; text-align: center;">
+              <h3 style="margin: 0 0 1rem 0; color: #2d3748;">Confirm Import</h3>
+              <p style="color: #4a5568; margin-bottom: 1.5rem;">
+                This will import:<br>
+                <strong>${backupData.users.length} users</strong> and <strong>${backupData.files.length} files</strong><br>
+                Current data will be merged.
+              </p>
+              <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button id="confirm-import-yes" class="btn btn-primary" style="width: auto; padding: 0.75rem 1.5rem;">Yes, Import</button>
+                <button id="confirm-import-no" class="btn btn-secondary" style="width: auto; padding: 0.75rem 1.5rem;">Cancel</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(importConfirmDiv);
+
+          document.getElementById('confirm-import-no').addEventListener('click', () => {
+            document.body.removeChild(importConfirmDiv);
+            showAlert('admin', 'Import cancelled', 'error');
+          });
+
+          document.getElementById('confirm-import-yes').addEventListener('click', async () => {
+            document.body.removeChild(importConfirmDiv);
+
+            allFiles = backupData.files;
+
+            let importedUsers = 0;
+            for (const user of backupData.users) {
+              const existingUser = allUsers.find(u => u.username === user.username);
+              if (!existingUser) {
+                if (allUsers.length < 999) {
+                  const result = await window.dataSdk.create(user);
+                  if (result.isOk) {
+                    importedUsers++;
+                  }
+                }
+              }
+            }
+
+            showAlert('admin', `✅ Import completed! ${importedUsers} new users and ${backupData.files.length} files imported.`, 'success');
+            renderAdminFiles();
+          });
+
+        } catch (error) {
+          showAlert('admin', '❌ Failed to import data. Invalid file format.', 'error');
+        }
+      };
+
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      currentUser = null;
+      showPage('login');
+    });
+
+    document.getElementById('admin-logout-btn').addEventListener('click', () => {
+      currentUser = null;
+      showPage('login');
+    });
+
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99abf786c5f6ee16',t:'MTc2MjUwOTQ1MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
